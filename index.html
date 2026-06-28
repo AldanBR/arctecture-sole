@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explore / Solê — Arquitetura</title>
+<meta name="description" content="Arquitetura do sistema da plataforma de turismo Explore / Solê — Natal, Brasil." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Marca — Solê design system */
+  --sunset-50:#FFF3EF; --sunset-100:#FFE0D5; --sunset-500:#EC5E37; --sunset-600:#D14A26; --sunset-700:#A93A1D;
+  --sea-50:#E8F6F3; --sea-100:#C6EBE4; --sea-300:#5BC6B4; --sea-500:#1C9485; --sea-600:#137567; --sea-700:#105C52;
+  --sand-50:#FEF7E7; --sand-100:#FCEBBE; --sand-300:#F3C350; --sand-400:#EDAE2C; --sand-600:#B27510;
+  --neutral-50:#FAF7F1; --neutral-100:#F2ECE2; --neutral-200:#E7DECF; --neutral-300:#D6CBB7; --neutral-500:#8B8069; --neutral-600:#67604F;
+  --ink:#14302E; --white:#fff;
+  --info:#2E8FD0; --info-bg:#DDEDF8;
+  --realtime:#8B5CF6; --realtime-bg:#EDE7FE;
+
+  --font-display:"Sora",system-ui,sans-serif;
+  --font-sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-mono:"Space Mono",ui-monospace,monospace;
+
+  --text-strong:var(--ink); --text-body:#213F3B; --text-muted:var(--neutral-600);
+  --border-subtle:#EAE2D5;
+  --shadow-sm:0 1px 2px rgba(20,48,46,.06), 0 1px 3px rgba(20,48,46,.05);
+  --shadow-md:0 4px 14px rgba(20,48,46,.08), 0 2px 6px rgba(20,48,46,.05);
+  --shadow-lg:0 18px 48px rgba(20,48,46,.12), 0 6px 16px rgba(20,48,46,.07);
+  --radius:18px; --radius-sm:12px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font-sans);
+  color:var(--text-body);
+  background:
+    radial-gradient(1200px 600px at 8% -5%, var(--sunset-50), transparent 55%),
+    radial-gradient(1100px 700px at 100% 0%, var(--sea-50), transparent 50%),
+    var(--neutral-50);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+.wrap{max-width:1280px; margin:0 auto; padding:clamp(28px,5vw,72px) clamp(18px,4vw,48px) 80px;}
+
+/* ---------- Cabeçalho ---------- */
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--sunset-700); background:var(--sunset-50);
+  border:1px solid var(--sunset-100); padding:6px 12px; border-radius:999px;
+}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--sunset-500);box-shadow:0 0 0 4px var(--sunset-100);}
+h1{
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(2.1rem,1.2rem+3.4vw,3.8rem); line-height:1.04; letter-spacing:-.03em;
+  color:var(--text-strong); margin:.5em 0 .15em;
+}
+h1 .accent{
+  background:linear-gradient(100deg,var(--sunset-500),var(--sand-400));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.sub{font-size:clamp(1rem,.95rem+.4vw,1.2rem); color:var(--text-muted); max-width:60ch; margin:0;}
+.meta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;}
+.tag{
+  font-size:13px; font-weight:600; color:var(--text-body);
+  background:var(--white); border:1px solid var(--border-subtle);
+  border-radius:999px; padding:7px 14px; box-shadow:var(--shadow-sm);
+  display:inline-flex; gap:8px; align-items:center;
+}
+.tag b{font-family:var(--font-mono); font-weight:700; color:var(--sea-600); font-size:12px;}
+
+/* ---------- Legenda ---------- */
+.legend{
+  display:flex; flex-wrap:wrap; gap:18px 26px; align-items:center;
+  margin:34px 0 6px; padding:16px 20px;
+  background:rgba(255,255,255,.7); backdrop-filter:blur(6px);
+  border:1px solid var(--border-subtle); border-radius:var(--radius); box-shadow:var(--shadow-sm);
+}
+.legend .lab{font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted);}
+.legend button{
+  font:inherit; cursor:pointer; background:none; border:0; padding:0;
+  display:inline-flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; color:var(--text-body);
+  opacity:1; transition:opacity .2s ease, transform .2s ease;
+}
+.legend button .swatch{width:26px;height:0;border-top:3px solid currentColor;border-radius:3px;}
+.legend button.dashed .swatch{border-top-style:dashed;}
+.legend button[aria-pressed="false"]{opacity:.34;}
+.legend button:hover{transform:translateY(-1px);}
+.c-front{color:var(--info);} .c-back{color:var(--sea-500);} .c-ext{color:var(--sunset-600);}
+.c-realtime{color:var(--realtime);} .c-internal{color:var(--sand-600);}
+
+/* ---------- Grade do diagrama ---------- */
+.board{
+  display:grid; gap:clamp(16px,2.4vw,30px); margin-top:26px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+}
+@media(max-width:980px){ .board{grid-template-columns:1fr;} }
+
+.layer{
+  border-radius:var(--radius); padding:18px;
+  border:1.5px solid var(--lc,var(--border-subtle));
+  background:var(--lbg,var(--white));
+  box-shadow:var(--shadow-md);
+  position:relative;
+}
+.layer--front{ --lc:#BBD9EE; --lbg:linear-gradient(180deg,#F4FAFE,#FbFdFF); }
+.layer--back{ --lc:var(--sea-300); --lbg:linear-gradient(180deg,var(--sea-50),#F6FCFB); }
+.layer--ext{ --lc:#F4C3B2; --lbg:linear-gradient(180deg,var(--sunset-50),#FFFAF8); }
+
+.layer-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.layer-head .ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:var(--white); border:1px solid var(--lc); box-shadow:var(--shadow-sm); flex:none;
+}
+.layer-head .ico svg{width:18px;height:18px;}
+.layer-head h2{
+  font-family:var(--font-display); font-size:15px; font-weight:700; letter-spacing:.01em;
+  margin:0; color:var(--text-strong);
+}
+.layer-head .pin{
+  margin-left:auto; font-family:var(--font-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); border:1px solid var(--border-subtle); border-radius:999px; padding:3px 9px; background:var(--white);
+}
+
+/* ---------- Cartões ---------- */
+.group{
+  background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
+  padding:14px; margin-bottom:14px; box-shadow:var(--shadow-sm);
+}
+.group:last-child{margin-bottom:0;}
+.group-title{display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; font-size:13.5px; color:var(--text-strong); margin:0 0 4px;}
+.group-note{font-size:12px; color:var(--text-muted); margin:0 0 10px; font-family:var(--font-mono); letter-spacing:.01em;}
+
+.card{
+  border:1px solid var(--border-subtle); border-radius:10px; padding:11px 13px; margin-top:8px;
+  background:var(--neutral-50); transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:first-of-type{margin-top:0;}
+.card:hover{transform:translateY(-2px); box-shadow:var(--shadow-md); border-color:var(--neutral-300);}
+.card h3{font-size:13px; font-weight:700; margin:0 0 3px; color:var(--text-strong);}
+.card p{font-size:12px; margin:0; color:var(--text-muted); line-height:1.45;}
+.card.accent-internal{background:var(--sand-50); border-color:var(--sand-300);}
+.card.accent-internal h3{color:var(--sand-600);}
+
+/* mini-cartões de endpoint de função */
+.fn-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+@media(max-width:520px){ .fn-grid{grid-template-columns:1fr;} }
+.fn{
+  border:1px solid var(--sea-100); background:var(--white); border-radius:10px; padding:10px;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.fn:hover{transform:translateY(-2px); box-shadow:var(--shadow-md);}
+.fn h4{font-size:12.5px; font-weight:700; margin:0 0 5px; color:var(--sea-700);}
+.fn .routes{display:flex; flex-wrap:wrap; gap:5px;}
+.chip{
+  font-family:var(--font-mono); font-size:10.5px; font-weight:400;
+  color:var(--sea-700); background:var(--sea-50); border:1px solid var(--sea-100);
+  border-radius:6px; padding:2px 7px;
+}
+
+/* Cilindro do banco */
+.db{
+  margin-top:14px; text-align:center; padding:18px 14px;
+  background:linear-gradient(180deg,#EAF6FB,#DCEEF8);
+  border:1.5px solid #A9D2EA; border-radius:14px; position:relative; box-shadow:var(--shadow-sm);
+}
+.db::before{
+  content:""; position:absolute; inset:8px 14px auto; height:14px; border-radius:50%;
+  border:1.5px solid #A9D2EA; background:#F2F9FD;
+}
+.db h3{position:relative; font-family:var(--font-display); font-size:14px; margin:6px 0 4px; color:#0F4763;}
+.db p{position:relative; font-size:11.5px; margin:0; color:#3a6b85; font-family:var(--font-mono);}
+
+/* linhas de serviços externos */
+.svc{
+  display:flex; gap:12px; align-items:flex-start; padding:12px;
+  border:1px solid var(--border-subtle); border-radius:12px; background:var(--white);
+  margin-top:10px; box-shadow:var(--shadow-sm); transition:transform .18s ease, box-shadow .18s ease;
+}
+.svc:first-of-type{margin-top:0;}
+.svc:hover{transform:translateY(-2px); box-shadow:var(--shadow-md);}
+.svc .glyph{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:var(--sunset-50); border:1px solid var(--sunset-100); color:var(--sunset-600);}
+.svc .glyph svg{width:20px;height:20px;}
+.svc h3{font-size:13.5px; margin:0 0 2px; color:var(--text-strong); font-weight:700;}
+.svc p{font-size:11.5px; margin:0; color:var(--text-muted);}
+.svc .edge{
+  margin-top:6px; display:inline-flex; align-items:center; gap:6px;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.04em;
+  padding:2px 8px; border-radius:999px; border:1px solid currentColor; opacity:.95;
+}
+.svc .edge.flow-back{color:var(--sea-600);}
+.svc .edge.flow-ext{color:var(--sunset-600);}
+.svc .edge.flow-realtime{color:var(--realtime);}
+.svc .edge.flow-maps{color:var(--neutral-500);}
+
+/* ---------- Painel de conexões ---------- */
+.flows{margin-top:42px;}
+.flows h2{font-family:var(--font-display); font-size:clamp(1.3rem,1rem+1vw,1.7rem); letter-spacing:-.02em; color:var(--text-strong); margin:0 0 4px;}
+.flows .lead{color:var(--text-muted); margin:0 0 20px; max-width:62ch;}
+.flow-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px;}
+.flow{
+  border:1px solid var(--border-subtle); border-left:4px solid var(--fc,var(--neutral-300));
+  border-radius:12px; padding:14px 16px; background:var(--white); box-shadow:var(--shadow-sm);
+  transition:opacity .25s ease, transform .18s ease, box-shadow .18s ease;
+}
+.flow:hover{transform:translateY(-2px); box-shadow:var(--shadow-md);}
+.flow .path{font-size:12px; font-weight:700; color:var(--text-strong); display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+.flow .path .arrow{color:var(--fc); font-family:var(--font-mono);}
+.flow .label{display:inline-block; margin-top:8px; font-family:var(--font-mono); font-size:11px; padding:3px 9px; border-radius:6px; background:var(--neutral-100); color:var(--text-body);}
+.flow .desc{font-size:12px; color:var(--text-muted); margin:9px 0 0;}
+.flow.f-front{--fc:var(--info);}
+.flow.f-back{--fc:var(--sea-500);}
+.flow.f-ext{--fc:var(--sunset-500);}
+.flow.f-realtime{--fc:var(--realtime);}
+.flow.f-internal{--fc:var(--sand-400);}
+.flow.f-maps{--fc:var(--neutral-400);}
+/* escurecer quando filtrado */
+.dim{opacity:.16; filter:grayscale(.4);}
+
+footer{
+  margin-top:56px; padding-top:24px; border-top:1px solid var(--border-subtle);
+  display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;
+  font-size:12.5px; color:var(--text-muted);
+}
+footer .mono{font-family:var(--font-mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow"><span class="dot"></span>Arquitetura do Sistema · Natal, Brasil</span>
+    <h1>Explore <span class="accent">/ Solê</span><br>Plataforma de Turismo</h1>
+    <p class="sub">Como o app mobile, o painel do gestor, o backend Supabase e os serviços externos de IA e mapas se encaixam — e os dados que fluem entre eles.</p>
+    <div class="meta-row">
+      <span class="tag">Autenticação <b>Clerk JWT</b></span>
+      <span class="tag">Backend <b>Supabase Edge · Deno</b></span>
+      <span class="tag">Dados <b>PostgreSQL + PostGIS</b></span>
+      <span class="tag">Autorização <b>TypeScript · sem RLS</b></span>
+    </div>
+  </header>
+
+  <!-- LEGENDA / FILTRO -->
+  <nav class="legend" aria-label="Tipos de conexão — clique para destacar">
+    <span class="lab">Conexões</span>
+    <button class="c-front"    aria-pressed="true" data-flow="front"><span class="swatch"></span>Frontend → Backend</button>
+    <button class="c-back"     aria-pressed="true" data-flow="back"><span class="swatch"></span>Backend</button>
+    <button class="c-ext dashed" aria-pressed="true" data-flow="ext"><span class="swatch"></span>Externo / Auth</button>
+    <button class="c-realtime" aria-pressed="true" data-flow="realtime"><span class="swatch"></span>Tempo real direto</button>
+    <button class="c-internal" aria-pressed="true" data-flow="internal"><span class="swatch"></span>Serviço interno</button>
+  </nav>
+
+  <!-- DIAGRAMA -->
+  <div class="board">
+
+    <!-- ============ FRONTENDS ============ -->
+    <section class="layer layer--front" aria-label="Frontends">
+      <div class="layer-head">
+        <span class="ico" style="color:var(--info)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <h2>Frontends</h2>
+        <span class="pin">2 clientes</span>
+      </div>
+
+      <div class="group">
+        <p class="group-title">📱 explore-app · PWA Mobile</p>
+        <div class="card">
+          <h3>Vite + React 18 + TS</h3>
+          <p>Árvore de providers: Clerk → AuthToken → Query → Router · Estado: TanStack Query + Zustand</p>
+        </div>
+        <div class="card">
+          <h3>Telas</h3>
+          <p>Explorar (mapa) · Rotas (roteiro por IA) · Guia (voz) · Interesses · Perfil</p>
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="group-title">📊 explore-insights · Painel</p>
+        <div class="card">
+          <h3>React 19 + TS SPA</h3>
+          <p>Apenas perfis Gestor / Admin · AuthProvider → api.ts (Clerk JWT)</p>
+        </div>
+        <div class="card">
+          <h3>Funcionalidades</h3>
+          <p>Estatísticas de visitantes · Métricas de atrações · Uso do Solê · Mapa de calor · Exportação</p>
+        </div>
+      </div>
+
+      <div class="group" style="background:var(--sand-50);border-color:var(--sand-300)">
+        <p class="group-title" style="color:var(--sand-600)">🔐 Padrão de Autenticação Compartilhado</p>
+        <p class="group-note">Clerk JWT → token Bearer</p>
+        <div class="card accent-internal" style="margin-top:0">
+          <p>Toda requisição passa pelo wrapper <b>apiFetch / api.ts</b>, que anexa o token bearer emitido pelo Clerk.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BACKEND ============ -->
+    <section class="layer layer--back" aria-label="Backend">
+      <div class="layer-head">
+        <span class="ico" style="color:var(--sea-500)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span>
+        <h2>explore-backend · Supabase</h2>
+      </div>
+
+      <div class="group">
+        <p class="group-title">⚡ Supabase Edge Functions</p>
+        <p class="group-note">Runtime Deno · Clerk JWT verificado por função</p>
+        <div class="fn-grid">
+          <div class="fn">
+            <h4>Público</h4>
+            <div class="routes"><span class="chip">attractions</span></div>
+          </div>
+          <div class="fn">
+            <h4>Usuário</h4>
+            <div class="routes"><span class="chip">routes</span><span class="chip">interests</span><span class="chip">conversations</span></div>
+          </div>
+          <div class="fn">
+            <h4>IA / Voz</h4>
+            <div class="routes"><span class="chip">voice</span><span class="chip">sole-chat</span></div>
+          </div>
+          <div class="fn">
+            <h4>Gestor / Admin</h4>
+            <div class="routes"><span class="chip">analytics</span><span class="chip">admin</span></div>
+          </div>
+        </div>
+
+        <div class="card accent-internal" style="margin-top:12px">
+          <h3>route-optimizer</h3>
+          <p>Interno · service-role · PostGIS + OpenAI</p>
+        </div>
+      </div>
+
+      <div class="db">
+        <h3>PostgreSQL + PostGIS</h3>
+        <p>Toda autorização em TypeScript</p>
+        <p>sem Supabase Auth / RLS</p>
+      </div>
+    </section>
+
+    <!-- ============ EXTERNO ============ -->
+    <section class="layer layer--ext" aria-label="Serviços Externos">
+      <div class="layer-head">
+        <span class="ico" style="color:var(--sunset-600)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.3-2A4.5 4.5 0 0 0 7 17h10a4 4 0 0 0 1-7.9z"/></svg></span>
+        <h2>Serviços Externos</h2>
+      </div>
+
+      <div class="svc">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.5 12.5 8-8M16 4h4v4"/></svg></span>
+        <div>
+          <h3>Clerk</h3>
+          <p>Autenticação / Provedor de identidade</p>
+          <span class="edge flow-ext">OIDC · JWT</span>
+        </div>
+      </div>
+
+      <div class="svc">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+        <div>
+          <h3>OpenAI API</h3>
+          <p>gpt-4o-mini</p>
+          <span class="edge flow-back">token efêmero · geração de roteiro</span>
+        </div>
+      </div>
+
+      <div class="svc">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <div>
+          <h3>OpenAI Realtime</h3>
+          <p>gpt-realtime-2</p>
+          <span class="edge flow-realtime">WebRTC · direto</span>
+        </div>
+      </div>
+
+      <div class="svc">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg></span>
+        <div>
+          <h3>Pexels</h3>
+          <p>Cache de imagens</p>
+          <span class="edge flow-back">imagens</span>
+        </div>
+      </div>
+
+      <div class="svc">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>
+        <div>
+          <h3>Google Maps</h3>
+          <p>API de Mapas</p>
+          <span class="edge flow-maps">Maps SDK · mapa de calor</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DETALHE DAS CONEXÕES -->
+  <section class="flows">
+    <h2>Fluxos de dados</h2>
+    <p class="lead">Cada conexão do diagrama, por tipo. Use a legenda acima para destacar uma única categoria.</p>
+    <div class="flow-grid">
+      <div class="flow f-front" data-flow="front">
+        <div class="path">Frontends <span class="arrow">→</span> Edge Functions</div>
+        <span class="label">HTTPS · JWT</span>
+        <p class="desc">O PWA mobile e o painel chamam as edge functions via HTTPS com token bearer do Clerk.</p>
+      </div>
+      <div class="flow f-front" data-flow="front">
+        <div class="path">Telas do app <span class="arrow">→</span> Analytics</div>
+        <span class="label">/analytics/*</span>
+        <p class="desc">Eventos de uso do app alimentam os endpoints de métricas do painel.</p>
+      </div>
+      <div class="flow f-ext" data-flow="ext">
+        <div class="path">Frontends e Backend <span class="arrow">⇢</span> Clerk</div>
+        <span class="label">OIDC · JWT</span>
+        <p class="desc">O Clerk emite os tokens; as edge functions verificam o JWT a cada requisição.</p>
+      </div>
+      <div class="flow f-back" data-flow="back">
+        <div class="path">Funções Usuário / IA <span class="arrow">→</span> OpenAI API</div>
+        <span class="label">token efêmero · geração de roteiro</span>
+        <p class="desc">O gpt-4o-mini gera roteiros e emite tokens efêmeros para o cliente.</p>
+      </div>
+      <div class="flow f-realtime" data-flow="realtime">
+        <div class="path">App (Voz) <span class="arrow">⇢</span> OpenAI Realtime</div>
+        <span class="label">WebRTC · direto</span>
+        <p class="desc">O guia por voz conecta diretamente ao gpt-realtime-2 via WebRTC.</p>
+      </div>
+      <div class="flow f-internal" data-flow="internal">
+        <div class="path">route-optimizer <span class="arrow">→</span> PostGIS</div>
+        <span class="label">consulta PostGIS</span>
+        <p class="desc">Função interna service-role executa consultas espaciais e chama a OpenAI para otimizar rotas.</p>
+      </div>
+      <div class="flow f-back" data-flow="back">
+        <div class="path">Backend <span class="arrow">→</span> Pexels</div>
+        <span class="label">imagens</span>
+        <p class="desc">As imagens das atrações são buscadas e armazenadas em cache no Pexels.</p>
+      </div>
+      <div class="flow f-maps" data-flow="maps">
+        <div class="path">Clientes <span class="arrow">⇢</span> Google Maps</div>
+        <span class="label">Maps SDK · mapa de calor</span>
+        <p class="desc">A renderização do mapa e o mapa de calor do painel usam a API do Google Maps.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Visão geral da arquitetura · <b>Explore / Solê</b></span>
+    <span class="mono">Natal · Brasil · 2026</span>
+  </footer>
+
+</div>
+
+<script>
+// Os botões da legenda destacam os cartões de fluxo correspondentes.
+const buttons = [...document.querySelectorAll('.legend button')];
+const flows = [...document.querySelectorAll('.flow')];
+
+function activeSet(){
+  const on = buttons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.flow);
+  return new Set(on);
+}
+// 'maps' acompanha o filtro Externo/ext, pois o diagrama os agrupa visualmente.
+function isVisible(flowType, set){
+  if(set.size === buttons.length) return true;           // tudo ligado → mostra tudo
+  if(flowType === 'maps') return set.has('ext') || set.has('maps');
+  return set.has(flowType);
+}
+function apply(){
+  const set = activeSet();
+  const allOn = set.size === buttons.length;
+  flows.forEach(f => f.classList.toggle('dim', !allOn && !isVisible(f.dataset.flow, set)));
+}
+buttons.forEach(b => b.addEventListener('click', () => {
+  const pressed = b.getAttribute('aria-pressed') === 'true';
+  b.setAttribute('aria-pressed', String(!pressed));
+  apply();
+}));
+</script>
+</body>
+</html>
